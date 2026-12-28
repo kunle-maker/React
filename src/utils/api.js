@@ -1,6 +1,6 @@
 import { showToast } from './toast.js';
 
-const BASE_URL = 'https://vesselx-backend.onrender.com';
+const BASE_URL = 'https://api.vesselx.site';
 
 class API {
   static baseURL = BASE_URL;
@@ -758,7 +758,7 @@ class API {
   static async runApiPlayground(data) { try { return this.request('/api/dev/playground', { method: 'POST', body: JSON.stringify(data) }); } catch (err) { return { error: err.message }; } }
 
   static async getBots(params = {}) {
-    const q = new URLSearchParams(Object.fromEntries(Object.entries(params).filter(([,v]) => v != null && v !== ''))).toString();
+    const q = new URLSearchParams(Object.fromEntries(Object.entries(params).filter(([, v]) => v != null && v !== ''))).toString();
     return this.request(`/api/bots${q ? '?' + q : ''}`);
   }
   static async getMyBots() { return this.request('/api/bots/my'); }
@@ -797,7 +797,7 @@ class API {
     return res;
   }
   static async getSnippets(params = {}) {
-    const q = new URLSearchParams(Object.fromEntries(Object.entries(params).filter(([,v]) => v != null && v !== ''))).toString();
+    const q = new URLSearchParams(Object.fromEntries(Object.entries(params).filter(([, v]) => v != null && v !== ''))).toString();
     return this.request(`/api/snippets${q ? '?' + q : ''}`);
   }
   static async getMySnippets() { return this.request('/api/snippets/my'); }

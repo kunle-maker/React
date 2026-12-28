@@ -142,19 +142,19 @@ export default function Profile({ currentUser, unreadCounts }) {
       API.getBlockedUsers().then(list => {
         const arr = Array.isArray(list) ? list : list?.blocked || [];
         setBlocked(arr.some(u => (u.username === username) || (u === username)));
-      }).catch(() => {});
+      }).catch(() => { });
       API.getUserFriends(username).then(data => {
         const arr = Array.isArray(data) ? data : data?.friends || [];
         setFriends(arr);
-      }).catch(() => {});
+      }).catch(() => { });
     } else {
       API.getLoginStreak().then(data => {
         if (data) setStreak(data.streak || data.currentStreak || data.count || null);
-      }).catch(() => {});
+      }).catch(() => { });
       API.getFriends().then(data => {
         const arr = Array.isArray(data) ? data : data?.friends || [];
         setFriends(arr);
-      }).catch(() => {});
+      }).catch(() => { });
     }
   }, [username]);
 
@@ -175,7 +175,8 @@ export default function Profile({ currentUser, unreadCounts }) {
     } finally { setGiftLoading(false); }
   };
 
-  const handleBlock = async () => {    try {
+  const handleBlock = async () => {
+    try {
       if (blocked) {
         await API.unblockUser(username);
         setBlocked(false);
@@ -225,7 +226,7 @@ export default function Profile({ currentUser, unreadCounts }) {
         if (data.followRequestCount > 0) {
           API.getFollowRequests().then(res => {
             setFollowRequests(Array.isArray(res.followRequests) ? res.followRequests : []);
-          }).catch(() => {});
+          }).catch(() => { });
         }
       }
     } catch { navigate('/'); }
@@ -638,13 +639,12 @@ export default function Profile({ currentUser, unreadCounts }) {
                 <>
                   {!blocked && (
                     <button
-                      className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-bold transition-all active:scale-95 whitespace-nowrap ${
-                        following
-                          ? 'border border-discord-hover text-discord-text hover:bg-discord-red/10 hover:text-discord-red hover:border-discord-red'
-                          : hasPendingRequest
-                            ? 'border border-discord-muted text-discord-muted'
-                            : 'text-white shadow-sm'
-                      }`}
+                      className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-bold transition-all active:scale-95 whitespace-nowrap ${following
+                        ? 'border border-discord-hover text-discord-text hover:bg-discord-red/10 hover:text-discord-red hover:border-discord-red'
+                        : hasPendingRequest
+                          ? 'border border-discord-muted text-discord-muted'
+                          : 'text-white shadow-sm'
+                        }`}
                       style={!following && !hasPendingRequest ? { background: 'linear-gradient(135deg, #7c3aed 0%, #5865f2 100%)' } : {}}
                       onClick={handleFollow}
                     >
@@ -818,7 +818,7 @@ export default function Profile({ currentUser, unreadCounts }) {
               const isVideo = firstMedia?.type === 'video';
               const hasMedia = !!firstMedia;
               const mediaUrl = firstMedia?.url
-                ? (firstMedia.url.startsWith('http') ? firstMedia.url : `https://vessel-xbackendzip--ayokunleayodele.replit.app${firstMedia.url}`)
+                ? (firstMedia.url.startsWith('http') ? firstMedia.url : `https://api.vesselx.site${firstMedia.url}`)
                 : null;
               return (
                 <div
@@ -866,7 +866,7 @@ export default function Profile({ currentUser, unreadCounts }) {
                   {/* Multiple media indicator */}
                   {(post.media?.length ?? 0) > 1 && (
                     <div style={{ position: 'absolute', top: '6px', right: isVideo ? '26px' : '6px', width: '14px', height: '14px', color: 'white', filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.8))' }}>
-                      <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M2 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6zm4-4h12a4 4 0 014 4v10a2 2 0 01-2 2V6a2 2 0 00-2-2H6a2 2 0 01-2-2z"/></svg>
+                      <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M2 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6zm4-4h12a4 4 0 014 4v10a2 2 0 01-2 2V6a2 2 0 00-2-2H6a2 2 0 01-2-2z" /></svg>
                     </div>
                   )}
 
@@ -950,15 +950,15 @@ export default function Profile({ currentUser, unreadCounts }) {
                   <p className="text-discord-muted text-sm font-semibold">{user?.xp || 0} Total XP Earned</p>
                 </div>
               </div>
-              
+
               <div className="space-y-2">
                 <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-discord-muted">
                   <span>Current Progress</span>
                   <span>{Math.round(((user?.xp || 0) % 1000) / 10)}%</span>
                 </div>
                 <div className="h-3 bg-discord-dark rounded-full overflow-hidden border border-white/5">
-                  <div 
-                    className="h-full bg-gradient-to-r from-discord-brand to-purple-500 rounded-full transition-all duration-1000" 
+                  <div
+                    className="h-full bg-gradient-to-r from-discord-brand to-purple-500 rounded-full transition-all duration-1000"
                     style={{ width: `${(user?.xp || 0) % 100}%` }}
                   />
                 </div>
@@ -1021,7 +1021,7 @@ export default function Profile({ currentUser, unreadCounts }) {
                   const isVideo = firstMedia?.type === 'video';
                   const hasMedia = !!firstMedia;
                   const mediaUrl = firstMedia?.url
-                    ? (firstMedia.url.startsWith('http') ? firstMedia.url : `https://vessel-xbackendzip--ayokunleayodele.replit.app${firstMedia.url}`)
+                    ? (firstMedia.url.startsWith('http') ? firstMedia.url : `https://api.vesselx.site${firstMedia.url}`)
                     : null;
                   return (
                     <div
@@ -1127,44 +1127,44 @@ export default function Profile({ currentUser, unreadCounts }) {
       {showGiftModal && user && (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4" onClick={() => setShowGiftModal(false)}>
           <div className="bg-discord-sidebar rounded-2xl w-full max-w-sm shadow-2xl p-6 animate-fade-in" onClick={e => e.stopPropagation()}>
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-2xl bg-yellow-400/15 flex items-center justify-center flex-shrink-0">
-                    <FiGift size={18} className="text-yellow-400" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-discord-text">Gift Supa to @{username}</h3>
-                    <p className="text-discord-muted text-xs">Send them the premium VesselX experience</p>
-                  </div>
-                </div>
-                <div className="space-y-2 mb-5">
-                  {[
-                    { id: 'monthly', label: 'Monthly', price: '₦1,100' },
-                    { id: 'yearly', label: 'Yearly', price: '₦12,000', badge: 'Best value' },
-                  ].map(plan => (
-                    <div
-                      key={plan.id}
-                      onClick={() => setGiftPlan(plan.id)}
-                      className={`relative rounded-xl border-2 p-3 cursor-pointer transition-all flex items-center justify-between ${giftPlan === plan.id ? 'border-discord-brand bg-discord-brand/5' : 'border-discord-hover hover:border-discord-hover/80'}`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 ${giftPlan === plan.id ? 'border-discord-brand bg-discord-brand' : 'border-discord-muted'}`} />
-                        <span className="font-semibold text-discord-text text-sm">{plan.label}</span>
-                        {plan.badge && <span className="text-[10px] bg-discord-brand text-white px-1.5 py-0.5 rounded-full font-bold">{plan.badge}</span>}
-                      </div>
-                      <span className="text-discord-brand font-bold text-sm">{plan.price}</span>
-                    </div>
-                  ))}
-                </div>
-                <button
-                  onClick={handleGiftSupa}
-                  disabled={giftLoading}
-                  className="discord-btn w-full py-3 font-bold flex items-center justify-center gap-2 text-sm disabled:opacity-50"
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-2xl bg-yellow-400/15 flex items-center justify-center flex-shrink-0">
+                <FiGift size={18} className="text-yellow-400" />
+              </div>
+              <div>
+                <h3 className="font-bold text-discord-text">Gift Supa to @{username}</h3>
+                <p className="text-discord-muted text-xs">Send them the premium VesselX experience</p>
+              </div>
+            </div>
+            <div className="space-y-2 mb-5">
+              {[
+                { id: 'monthly', label: 'Monthly', price: '₦1,100' },
+                { id: 'yearly', label: 'Yearly', price: '₦12,000', badge: 'Best value' },
+              ].map(plan => (
+                <div
+                  key={plan.id}
+                  onClick={() => setGiftPlan(plan.id)}
+                  className={`relative rounded-xl border-2 p-3 cursor-pointer transition-all flex items-center justify-between ${giftPlan === plan.id ? 'border-discord-brand bg-discord-brand/5' : 'border-discord-hover hover:border-discord-hover/80'}`}
                 >
-                  {giftLoading
-                    ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    : <><FiGift size={15} /> Send Gift</>}
-                </button>
-                <button onClick={() => setShowGiftModal(false)} className="w-full text-center text-discord-muted text-sm mt-3 hover:underline">Cancel</button>
+                  <div className="flex items-center gap-2">
+                    <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 ${giftPlan === plan.id ? 'border-discord-brand bg-discord-brand' : 'border-discord-muted'}`} />
+                    <span className="font-semibold text-discord-text text-sm">{plan.label}</span>
+                    {plan.badge && <span className="text-[10px] bg-discord-brand text-white px-1.5 py-0.5 rounded-full font-bold">{plan.badge}</span>}
+                  </div>
+                  <span className="text-discord-brand font-bold text-sm">{plan.price}</span>
+                </div>
+              ))}
+            </div>
+            <button
+              onClick={handleGiftSupa}
+              disabled={giftLoading}
+              className="discord-btn w-full py-3 font-bold flex items-center justify-center gap-2 text-sm disabled:opacity-50"
+            >
+              {giftLoading
+                ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                : <><FiGift size={15} /> Send Gift</>}
+            </button>
+            <button onClick={() => setShowGiftModal(false)} className="w-full text-center text-discord-muted text-sm mt-3 hover:underline">Cancel</button>
           </div>
         </div>
       )}
@@ -1178,7 +1178,7 @@ export default function Profile({ currentUser, unreadCounts }) {
           onMessage={() => navigate(`/messages/${user.username}`)}
           onCopyLink={() => {
             const url = `${window.location.origin}/#/profile/${user.username}`;
-            navigator.clipboard?.writeText(url).catch(() => {});
+            navigator.clipboard?.writeText(url).catch(() => { });
             setCopiedLink(true);
             setTimeout(() => setCopiedLink(false), 2000);
           }}
