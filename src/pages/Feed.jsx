@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { FiRefreshCw, FiCheck, FiX, FiSearch, FiBell, FiUsers, FiZap, FiSettings, FiLogOut, FiCode, FiBookmark, FiUser } from 'react-icons/fi';
-import { MdGames } from 'react-icons/md';
+import { FiRefreshCw, FiCheck, FiX, FiSearch, FiBell, FiUsers, FiZap, FiSettings, FiLogOut, FiBookmark, FiUser } from 'react-icons/fi';
 import { useTheme } from '../contexts/ThemeContext';
 import Layout from '../components/Layout';
 import PostCard from '../components/PostCard';
@@ -18,7 +17,7 @@ function TwemojiImg({ emoji, size = 40 }) {
 }
 
 const TABS = [
-  { id: 'foryou',    label: 'For You' },
+  { id: 'foryou', label: 'For You' },
   { id: 'following', label: 'Following' },
 ];
 
@@ -28,10 +27,10 @@ export default function Feed({ currentUser, unreadCounts }) {
   const isLight = theme === 'light';
   const T = {
     headerBg: isLight ? 'rgba(255,255,255,0.97)' : 'rgba(13,15,20,0.95)',
-    border:   isLight ? '#dbdbdb'                : 'rgba(255,255,255,0.06)',
-    text:     isLight ? '#262626'                : '#e2e5ea',
-    muted:    isLight ? '#8e8e8e'                : 'rgba(255,255,255,0.3)',
-    btnBg:    isLight ? 'rgba(0,0,0,0.04)'       : 'rgba(255,255,255,0.05)',
+    border: isLight ? '#dbdbdb' : 'rgba(255,255,255,0.06)',
+    text: isLight ? '#262626' : '#e2e5ea',
+    muted: isLight ? '#8e8e8e' : 'rgba(255,255,255,0.3)',
+    btnBg: isLight ? 'rgba(0,0,0,0.04)' : 'rgba(255,255,255,0.05)',
   };
   const [tab, setTab] = useState('foryou');
   const [posts, setPosts] = useState([]);
@@ -107,13 +106,13 @@ export default function Feed({ currentUser, unreadCounts }) {
       // Find all videos in current posts to maintain context
       const videoOnlyPosts = posts.filter(p => p.media?.some(m => m.type === 'video'));
       const videoIdx = videoOnlyPosts.findIndex(p => p._id === post._id);
-      
+
       // Navigate to /reels with state
-      navigate('/reels', { 
-        state: { 
-          initialPosts: videoOnlyPosts, 
-          startIndex: Math.max(0, videoIdx) 
-        } 
+      navigate('/reels', {
+        state: {
+          initialPosts: videoOnlyPosts,
+          startIndex: Math.max(0, videoIdx)
+        }
       });
     } else {
       navigate(`/post/${post._id}`, { state: { post } });
@@ -213,7 +212,7 @@ export default function Feed({ currentUser, unreadCounts }) {
         />
 
         <div className="px-4 py-2">
-           <CreatePost currentUser={currentUser} onPost={p => setPosts(prev => [p, ...prev])} />
+          <CreatePost currentUser={currentUser} onPost={p => setPosts(prev => [p, ...prev])} />
         </div>
 
         {usingFallback && tab === 'following' && (
@@ -256,12 +255,12 @@ export default function Feed({ currentUser, unreadCounts }) {
             </div>
           ) : posts.length === 0 ? (
             <div className="py-20 text-center px-10">
-               <div className="mb-6 flex justify-center opacity-40 grayscale"><TwemojiImg emoji="🏜️" size={80} /></div>
-               <h3 className="text-xl font-bold text-discord-text mb-2">The desert is quiet...</h3>
-               <p className="text-discord-muted text-sm mb-8 leading-relaxed">Try following more people or check back later for fresh vibes.</p>
-               <button onClick={() => navigate('/search')} className="bg-brand-primary text-white px-8 py-3 rounded-full font-bold shadow-lg shadow-brand-primary/20 active:scale-95 transition-all">
-                  Find Connections
-               </button>
+              <div className="mb-6 flex justify-center opacity-40 grayscale"><TwemojiImg emoji="🏜️" size={80} /></div>
+              <h3 className="text-xl font-bold text-discord-text mb-2">The desert is quiet...</h3>
+              <p className="text-discord-muted text-sm mb-8 leading-relaxed">Try following more people or check back later for fresh vibes.</p>
+              <button onClick={() => navigate('/search')} className="bg-brand-primary text-white px-8 py-3 rounded-full font-bold shadow-lg shadow-brand-primary/20 active:scale-95 transition-all">
+                Find Connections
+              </button>
             </div>
           ) : (
             posts.map(post => (
@@ -277,9 +276,9 @@ export default function Feed({ currentUser, unreadCounts }) {
         </div>
 
         {hasMore && (
-           <div ref={loader} className="py-12 flex justify-center">
-             <div className="w-8 h-8 border-4 border-brand-primary/10 border-t-brand-primary rounded-full animate-spin" />
-           </div>
+          <div ref={loader} className="py-12 flex justify-center">
+            <div className="w-8 h-8 border-4 border-brand-primary/10 border-t-brand-primary rounded-full animate-spin" />
+          </div>
         )}
 
         {!hasMore && posts.length > 0 && (
@@ -337,14 +336,12 @@ export default function Feed({ currentUser, unreadCounts }) {
             {/* Nav items */}
             <nav className="flex-1 overflow-y-auto py-3 px-3 space-y-1">
               {[
-                { path: `/profile/${currentUser?.username}`, icon: FiUser,     label: 'My Profile' },
-                { path: '/search',        icon: FiSearch,   label: 'Search' },
-                { path: '/notifications', icon: FiBell,     label: 'Notifications', badge: unreadCounts.notifications },
-                { path: '/groups',        icon: FiUsers,    label: 'Groups',         badge: unreadCounts.groups },
-                { path: '/ai',            icon: FiZap,      label: 'AI Assistant' },
-                { path: '/game',          icon: MdGames,    label: 'Games' },
-                { path: '/developer',     icon: FiCode,     label: 'Developer' },
-                { path: '/settings',      icon: FiSettings, label: 'Settings' },
+                { path: `/profile/${currentUser?.username}`, icon: FiUser, label: 'My Profile' },
+                { path: '/search', icon: FiSearch, label: 'Search' },
+                { path: '/notifications', icon: FiBell, label: 'Notifications', badge: unreadCounts.notifications },
+                { path: '/groups', icon: FiUsers, label: 'Groups', badge: unreadCounts.groups },
+                { path: '/ai', icon: FiZap, label: 'AI Assistant' },
+                { path: '/settings', icon: FiSettings, label: 'Settings' },
               ].map(item => (
                 <Link
                   key={item.path}

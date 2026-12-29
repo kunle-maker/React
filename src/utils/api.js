@@ -558,52 +558,6 @@ class API {
     return res;
   }
 
-  static async createGameRoom(data) {
-    return this.request('/api/games/create', { method: 'POST', body: JSON.stringify(data) });
-  }
-  static async createVsAI(data) {
-    return this.request('/api/games/create-vs-ai', { method: 'POST', body: JSON.stringify(data) });
-  }
-  static async joinGameRoom(inviteCode) {
-    return this.request('/api/games/join', { method: 'POST', body: JSON.stringify({ inviteCode }) });
-  }
-  static async startGame(roomId) {
-    return this.request('/api/games/start', { method: 'POST', body: JSON.stringify({ roomId }) });
-  }
-  static async submitGameGuess(roomId, guess) {
-    return this.request('/api/games/guess', { method: 'POST', body: JSON.stringify({ roomId, guess }) });
-  }
-  static async getGameRoom(roomId) { return this.request(`/api/games/room/${roomId}`); }
-  static async getGameRoomByCode(inviteCode) { return this.request(`/api/games/room/by-code/${inviteCode}`); }
-  static async getMyGameRooms() { return this.request('/api/games/my-rooms'); }
-  static async getGameLeaderboard(limit = 20) { return this.request(`/api/games/leaderboard?limit=${limit}`); }
-  static async getMyGameStats() { return this.request('/api/games/my-stats'); }
-  static async deleteGameRoom(roomId) {
-    return this.request(`/api/games/room/${roomId}`, { method: 'DELETE' });
-  }
-  static async kickPlayer(roomId, username) {
-    return this.request(`/api/games/room/${roomId}/kick`, { method: 'POST', body: JSON.stringify({ username }) });
-  }
-  static async leaveGameRoom(roomId) {
-    return this.request(`/api/games/room/${roomId}/leave`, { method: 'POST' });
-  }
-
-  static async createTTT(data = {}) {
-    return this.request('/api/games/ttt/create', { method: 'POST', body: JSON.stringify(data) });
-  }
-  static async joinTTT(inviteCode) {
-    return this.request(`/api/games/ttt/join/${inviteCode}`, { method: 'POST' });
-  }
-  static async makeTTTMove(roomId, cellIndex) {
-    return this.request(`/api/games/ttt/${roomId}/move`, { method: 'POST', body: JSON.stringify({ cellIndex }) });
-  }
-  static async getTTTRoom(roomId) {
-    return this.request(`/api/games/ttt/${roomId}`);
-  }
-  static async rematchTTT(roomId) {
-    return this.request(`/api/games/ttt/${roomId}/rematch`, { method: 'POST' });
-  }
-
   // ── Polls ──────────────────────────────────────────────────────────────────
   static async votePoll(postId, optionIds) {
     return this.request(`/api/posts/${postId}/poll/vote`, {
@@ -697,14 +651,11 @@ class API {
     return data;
   }
   static async telegramGatewaySend(phoneNumber) {
-    return this.request('/api/auth/telegram/gateway/send', { method: 'POST', body: JSON.stringify({ phone_number: phoneNumber, code_length: 6 }) });
+    // Removed — gateway OTP no longer supported
+    return Promise.reject(new Error('Telegram OTP gateway removed'));
   }
-  static async telegramGatewayVerify(requestId, code, phoneNumber, telegramId) {
-    const body = { request_id: requestId, code, phone_number: phoneNumber };
-    if (telegramId) body.telegram_id = telegramId;
-    const data = await this.request('/api/auth/telegram/gateway/verify', { method: 'POST', body: JSON.stringify(body) });
-    this.clearCache('/api/');
-    return data;
+  static async telegramGatewayVerify() {
+    return Promise.reject(new Error('Telegram OTP gateway removed'));
   }
   static async telegramLink(telegramUser) {
     return this.request('/api/auth/telegram/link', { method: 'POST', body: JSON.stringify(telegramUser) });
@@ -713,113 +664,35 @@ class API {
     return this.request('/api/auth/telegram/unlink', { method: 'DELETE' });
   }
 
-  static async getDevProfile() { return this.request('/api/dev/profile'); }
-  static async createDevApp(data) {
-    const res = await this.request('/api/dev/apps', { method: 'POST', body: JSON.stringify(data) });
-    this.clearCache('/api/dev');
-    return res;
+  // ── Discover ───────────────────────────────────────────────────────────────
+  static async getDiscoverTrending() { return this.request('/api/discover/trending'); }
+  static async getDiscoverSearch(q, type = 'all') {
+    return this.request(`/api/discover/search?q=${encodeURIComponent(q)}&type=${type}`);
   }
-  static async getDevApps() { return this.request('/api/dev/apps'); }
-  static async getDevApp(appId) { return this.request(`/api/dev/apps/${appId}`); }
-  static async updateDevApp(appId, data) {
-    const res = await this.request(`/api/dev/apps/${appId}`, { method: 'PUT', body: JSON.stringify(data) });
-    this.clearCache('/api/dev');
-    return res;
+  static async getSuggestedUsers(limit = 10) {
+    return this.request(`/api/discover/suggested-users${limit ? `?limit=${limit}` : ''}`);
   }
-  static async deleteDevApp(appId) {
-    const res = await this.request(`/api/dev/apps/${appId}`, { method: 'DELETE' });
-    this.clearCache('/api/dev');
-    return res;
+  static async getGroupedNotifications() { return this.request('/api/discover/notifications/grouped'); }
+  static async markGroupedNotificationsRead(notificationIds) {
+    return this.request('/api/discover/notifications/grouped/mark-read', {
+      method: 'PUT',
+      body: JSON.stringify({ notificationIds }),
+    });
   }
-  static async regenerateDevAppKey(appId) {
-    return this.request(`/api/dev/apps/${appId}/regenerate-key`, { method: 'POST' });
-  }
-  static async getDevAppStats(appId) { return this.request(`/api/dev/apps/${appId}/stats`); }
-  static async testDevWebhook(appId) {
-    return this.request(`/api/dev/apps/${appId}/webhook/test`, { method: 'POST' });
-  }
-  static async getDevLeaderboard(limit = 50) {
-    return this.request(`/api/dev/leaderboard?limit=${limit}`);
-  }
-  static async getDevDocs() { return this.request('/api/dev/docs'); }
 
-  // ── Dev Platform Extensions ────────────────────────────────────────────────
-  static async getWebhookLogs(appId) { try { return this.request(`/api/dev/apps/${appId}/webhook-logs`); } catch { return []; } }
-  static async getAppUsageStats(appId) { try { return this.request(`/api/dev/apps/${appId}/stats`); } catch { return null; } }
-  static async getBotCommands(botId) { try { return this.request(`/api/dev/bots/${botId}/commands`); } catch { return []; } }
-  static async createBotCommand(botId, data) { return this.request(`/api/dev/bots/${botId}/commands`, { method: 'POST', body: JSON.stringify(data) }); }
-  static async updateBotCommand(botId, cmdId, data) { return this.request(`/api/dev/bots/${botId}/commands/${cmdId}`, { method: 'PUT', body: JSON.stringify(data) }); }
-  static async deleteBotCommand(botId, cmdId) { return this.request(`/api/dev/bots/${botId}/commands/${cmdId}`, { method: 'DELETE' }); }
-  static async getBotAnalytics(botId) { try { return this.request(`/api/dev/bots/${botId}/analytics`); } catch { return null; } }
-  static async getOAuthApps() { try { return this.request('/api/dev/oauth/apps'); } catch { return []; } }
-  static async createOAuthApp(data) { return this.request('/api/dev/oauth/apps', { method: 'POST', body: JSON.stringify(data) }); }
-  static async deleteOAuthApp(appId) { return this.request(`/api/dev/oauth/apps/${appId}`, { method: 'DELETE' }); }
-  static async getDevChangelog() { try { return this.request('/api/dev/changelog'); } catch { return []; } }
-  static async runApiPlayground(data) { try { return this.request('/api/dev/playground', { method: 'POST', body: JSON.stringify(data) }); } catch (err) { return { error: err.message }; } }
-
-  static async getBots(params = {}) {
-    const q = new URLSearchParams(Object.fromEntries(Object.entries(params).filter(([, v]) => v != null && v !== ''))).toString();
-    return this.request(`/api/bots${q ? '?' + q : ''}`);
+  // ── Supa — new endpoints ───────────────────────────────────────────────────
+  static async setGhostMode(enabled) {
+    return this.request('/api/supa/ghost-mode', { method: 'PUT', body: JSON.stringify({ enabled }) });
   }
-  static async getMyBots() { return this.request('/api/bots/my'); }
-  static async getBot(username) { return this.request(`/api/bots/${username}`); }
-  static async createBot(data) {
-    const res = await this.request('/api/bots', { method: 'POST', body: JSON.stringify(data) });
-    this.clearCache('/api/bots');
-    return res;
+  static async boostPost(postId) {
+    return this.request(`/api/supa/boost/${postId}`, { method: 'POST' });
   }
-  static async updateBot(botId, data) {
-    const res = await this.request(`/api/bots/${botId}`, { method: 'PUT', body: JSON.stringify(data) });
-    this.clearCache('/api/bots');
-    return res;
+  static async translateMessage(messageId, targetLanguage) {
+    return this.request('/api/supa/translate', { method: 'POST', body: JSON.stringify({ messageId, targetLanguage }) });
   }
-  static async deleteBot(botId) {
-    const res = await this.request(`/api/bots/${botId}`, { method: 'DELETE' });
-    this.clearCache('/api/bots');
-    return res;
+  static async getMessageReadReceipts(messageId) {
+    return this.request(`/api/supa/read-receipts/${messageId}`);
   }
-  static async startBot(username) {
-    const res = await this.request(`/api/bots/${username}/start`, { method: 'POST' });
-    this.clearCache('/api/bots');
-    return res;
-  }
-  static async stopBot(username) {
-    const res = await this.request(`/api/bots/${username}/stop`, { method: 'POST' });
-    this.clearCache('/api/bots');
-    return res;
-  }
-  static async getBotCommands(username) { return this.request(`/api/bots/${username}/commands`); }
-
-  static async getSnippetLanguages() { return this.request('/api/snippets/languages'); }
-  static async createSnippet(data) {
-    const res = await this.request('/api/snippets', { method: 'POST', body: JSON.stringify(data) });
-    this.clearCache('/api/snippets');
-    return res;
-  }
-  static async getSnippets(params = {}) {
-    const q = new URLSearchParams(Object.fromEntries(Object.entries(params).filter(([, v]) => v != null && v !== ''))).toString();
-    return this.request(`/api/snippets${q ? '?' + q : ''}`);
-  }
-  static async getMySnippets() { return this.request('/api/snippets/my'); }
-  static async getUserSnippets(username) { return this.request(`/api/snippets/user/${username}`); }
-  static async getSnippet(id) { return this.request(`/api/snippets/${id}`); }
-  static async updateSnippet(id, data) {
-    const res = await this.request(`/api/snippets/${id}`, { method: 'PUT', body: JSON.stringify(data) });
-    this.clearCache('/api/snippets');
-    return res;
-  }
-  static async deleteSnippet(id) {
-    const res = await this.request(`/api/snippets/${id}`, { method: 'DELETE' });
-    this.clearCache('/api/snippets');
-    return res;
-  }
-  static async likeSnippet(id) { return this.request(`/api/snippets/${id}/like`, { method: 'POST' }); }
-  static async forkSnippet(id, data = {}) {
-    const res = await this.request(`/api/snippets/${id}/fork`, { method: 'POST', body: JSON.stringify(data) });
-    this.clearCache('/api/snippets');
-    return res;
-  }
-  static async getTrendingSnippetTags() { return this.request('/api/snippets/trending/tags'); }
 
   static getMediaUrl(url) {
     if (!url) return null;

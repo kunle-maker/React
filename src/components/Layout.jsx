@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { FiHome, FiMessageSquare, FiUsers, FiSearch, FiUser, FiSettings, FiLogOut, FiZap, FiPlusSquare, FiBell, FiX, FiCode } from 'react-icons/fi';
+import { FiHome, FiMessageSquare, FiUsers, FiSearch, FiUser, FiSettings, FiLogOut, FiZap, FiPlusSquare, FiBell, FiX } from 'react-icons/fi';
 import { HiHome, HiChatAlt2, HiUsers, HiBell } from 'react-icons/hi';
-import { MdGames } from 'react-icons/md';
 import Avatar from './Avatar';
 import { useI18n } from '../contexts/I18nContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -16,20 +15,18 @@ function VLogo({ size = 32 }) {
           <stop offset="100%" stopColor="#10b981" />
         </linearGradient>
       </defs>
-      <rect width="100" height="100" rx="28" fill="url(#vLogoGradient)"/>
+      <rect width="100" height="100" rx="28" fill="url(#vLogoGradient)" />
       <path d="M30 30L50 70L70 30" stroke="white" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
 const POPUP_ITEMS = [
-  { path: '/search',        icon: FiSearch,    label: 'Search',        badgeKey: null },
-  { path: '/create',        icon: FiPlusSquare,label: 'Create',        badgeKey: null },
-  { path: '/notifications', icon: FiBell,      label: 'Notifications', badgeKey: 'notifications', activeIcon: HiBell },
-  { path: '/game',         icon: MdGames,     label: 'Games',         badgeKey: null },
-  { path: '/ai',            icon: FiZap,       label: 'AI',            badgeKey: null },
-  { path: '/developer',     icon: FiCode,      label: 'Developer',     badgeKey: null },
-  { path: '/settings',      icon: FiSettings,  label: 'Settings',      badgeKey: null },
+  { path: '/search', icon: FiSearch, label: 'Search', badgeKey: null },
+  { path: '/create', icon: FiPlusSquare, label: 'Create', badgeKey: null },
+  { path: '/notifications', icon: FiBell, label: 'Notifications', badgeKey: 'notifications', activeIcon: HiBell },
+  { path: '/ai', icon: FiZap, label: 'AI', badgeKey: null },
+  { path: '/settings', icon: FiSettings, label: 'Settings', badgeKey: null },
 ];
 
 export default function Layout({ children, currentUser, unreadCounts = {}, contentClass = '', hideNav = false }) {
@@ -40,16 +37,16 @@ export default function Layout({ children, currentUser, unreadCounts = {}, conte
   const isLight = theme === 'light';
 
   // Theme-aware pill/circle nav button backgrounds
-  const navCircleBg   = isLight ? 'rgba(255,255,255,0.95)' : 'rgba(18,18,26,0.96)';
+  const navCircleBg = isLight ? 'rgba(255,255,255,0.95)' : 'rgba(18,18,26,0.96)';
   const navCircleShadow = isLight
     ? '0 2px 12px rgba(0,0,0,0.1), 0 0 0 1px #dbdbdb'
     : '0 4px 24px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.07)';
-  const navPillBg     = isLight ? 'rgba(255,255,255,0.95)' : 'rgba(18,18,26,0.96)';
+  const navPillBg = isLight ? 'rgba(255,255,255,0.95)' : 'rgba(18,18,26,0.96)';
   const navPillShadow = isLight
     ? '0 2px 12px rgba(0,0,0,0.1), 0 0 0 1px #dbdbdb'
     : '0 4px 24px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.07)';
-  const navIconColor  = isLight ? 'text-gray-600' : 'text-white/75';
-  const navTextColor  = isLight ? '#262626' : '#ffffff';
+  const navIconColor = isLight ? 'text-gray-600' : 'text-white/75';
+  const navTextColor = isLight ? '#262626' : '#ffffff';
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showPopup, setShowPopup] = useState(false);
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(false);
@@ -57,14 +54,13 @@ export default function Layout({ children, currentUser, unreadCounts = {}, conte
   const vboxRef = useRef(null);
 
   const ALL_NAV_ITEMS = [
-    { path: '/',             icon: FiHome,          activeIcon: HiHome,    label: t.home || 'Home' },
-    { path: '/search',       icon: FiSearch,                               label: t.search || 'Search' },
-    { path: '/create',       icon: FiPlusSquare,                           label: t.post || 'Create' },
-    { path: '/notifications',icon: FiBell,          activeIcon: HiBell,    label: t.notifications || 'Notifications', badgeKey: 'notifications' },
-    { path: '/messages',     icon: FiMessageSquare, activeIcon: HiChatAlt2,label: t.messages || 'Messages', badgeKey: 'messages' },
-    { path: '/groups',       icon: FiUsers,         activeIcon: HiUsers,   label: t.group || 'Groups', badgeKey: 'groups' },
-    { path: '/game',        icon: MdGames,                                label: 'Games' },
-    { path: '/ai',           icon: FiZap,                                  label: t.ai || 'AI' },
+    { path: '/', icon: FiHome, activeIcon: HiHome, label: t.home || 'Home' },
+    { path: '/search', icon: FiSearch, label: t.search || 'Search' },
+    { path: '/create', icon: FiPlusSquare, label: t.post || 'Create' },
+    { path: '/notifications', icon: FiBell, activeIcon: HiBell, label: t.notifications || 'Notifications', badgeKey: 'notifications' },
+    { path: '/messages', icon: FiMessageSquare, activeIcon: HiChatAlt2, label: t.messages || 'Messages', badgeKey: 'messages' },
+    { path: '/groups', icon: FiUsers, activeIcon: HiUsers, label: t.group || 'Groups', badgeKey: 'groups' },
+    { path: '/ai', icon: FiZap, label: t.ai || 'AI' },
   ];
 
   const isActive = (path) => {
@@ -102,13 +98,13 @@ export default function Layout({ children, currentUser, unreadCounts = {}, conte
 
   const toggleSidebar = () => setIsSidebarExpanded(!isSidebarExpanded);
 
-  const isChatRoute = location.pathname.includes('/messages/chat/') || 
-                      (location.pathname.startsWith('/groups/') && !location.pathname.endsWith('/members') && !location.pathname.endsWith('/info'));
+  const isChatRoute = location.pathname.includes('/messages/chat/') ||
+    (location.pathname.startsWith('/groups/') && !location.pathname.endsWith('/members') && !location.pathname.endsWith('/info'));
 
   return (
     <div className="app-shell flex overflow-hidden">
       {/* Desktop Sidebar */}
-      <nav 
+      <nav
         className={`desktop-sidebar flex-col items-center py-4 gap-2 discord-sidebar border-r border-discord-darker z-20 ${isSidebarExpanded ? 'expanded px-4' : 'px-2'}`}
         onMouseEnter={() => setIsSidebarExpanded(true)}
         onMouseLeave={() => setIsSidebarExpanded(false)}

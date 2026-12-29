@@ -9,33 +9,30 @@ import KeyboardShortcutsModal from './components/KeyboardShortcutsModal';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { I18nProvider, useI18n } from './contexts/I18nContext';
 import { ThemeProvider } from './contexts/ThemeContext';
-import Search         from './pages/Search';
-import Notifications  from './pages/Notifications';
+import Search from './pages/Search';
+import Notifications from './pages/Notifications';
 import CreatePostPage from './pages/CreatePostPage';
 
-const Login          = lazy(() => import('./pages/Login'));
-const Register       = lazy(() => import('./pages/Register'));
-const VerifyEmail    = lazy(() => import('./pages/VerifyEmail'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const VerifyEmail = lazy(() => import('./pages/VerifyEmail'));
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
-const Feed           = lazy(() => import('./pages/Feed'));
-const Profile        = lazy(() => import('./pages/Profile'));
-const Messages       = lazy(() => import('./pages/Messages'));
-const Groups         = lazy(() => import('./pages/Groups'));
-const GroupChat      = lazy(() => import('./pages/GroupChat'));
-const GroupMembers   = lazy(() => import('./pages/GroupMembers'));
-const GroupInfo      = lazy(() => import('./pages/GroupInfo'));
-const AIAssistant    = lazy(() => import('./pages/AIAssistant'));
-const Settings       = lazy(() => import('./pages/Settings'));
-const FullPostView   = lazy(() => import('./pages/FullPostView'));
-const JoinGroup      = lazy(() => import('./pages/JoinGroup'));
-const AdminPanel     = lazy(() => import('./pages/AdminPanel'));
-const ModeratorBot   = lazy(() => import('./pages/ModeratorBot'));
-const Reels          = lazy(() => import('./pages/Reels'));
-const Games          = lazy(() => import('./pages/Games'));
-const Developer      = lazy(() => import('./pages/Developer'));
+const Feed = lazy(() => import('./pages/Feed'));
+const Profile = lazy(() => import('./pages/Profile'));
+const Messages = lazy(() => import('./pages/Messages'));
+const Groups = lazy(() => import('./pages/Groups'));
+const GroupChat = lazy(() => import('./pages/GroupChat'));
+const GroupMembers = lazy(() => import('./pages/GroupMembers'));
+const GroupInfo = lazy(() => import('./pages/GroupInfo'));
+const AIAssistant = lazy(() => import('./pages/AIAssistant'));
+const Settings = lazy(() => import('./pages/Settings'));
+const FullPostView = lazy(() => import('./pages/FullPostView'));
+const JoinGroup = lazy(() => import('./pages/JoinGroup'));
+const AdminPanel = lazy(() => import('./pages/AdminPanel'));
+const Reels = lazy(() => import('./pages/Reels'));
 const SupaPaymentCallback = lazy(() => import('./pages/SupaPaymentCallback'));
-const SlugRedirect   = lazy(() => import('./pages/SlugRedirect'));
-const PostQuotes     = lazy(() => import('./pages/PostQuotes'));
+const SlugRedirect = lazy(() => import('./pages/SlugRedirect'));
+const PostQuotes = lazy(() => import('./pages/PostQuotes'));
 
 class ErrorBoundary extends React.Component {
   constructor(props) { super(props); this.state = { hasError: false }; }
@@ -120,9 +117,9 @@ async function registerBackgroundSync(token) {
 
     // Register background sync tags
     if ('sync' in reg) {
-      await reg.sync.register('sync-notifications').catch(() => {});
+      await reg.sync.register('sync-notifications').catch(() => { });
     }
-  } catch {}
+  } catch { }
 }
 
 function urlBase64ToUint8Array(base64String) {
@@ -162,11 +159,11 @@ function AppInner() {
         setCurrentUser(user);
         localStorage.setItem('user', JSON.stringify(user));
         socket.connect(user._id || user.id, t);
-        registerPushNotifications().catch(() => {});
+        registerPushNotifications().catch(() => { });
         if (user.language) {
-          loadTranslations(user.language).catch(() => {});
+          loadTranslations(user.language).catch(() => { });
         }
-        API.getVesselXDomainGroup().catch(() => {});
+        API.getVesselXDomainGroup().catch(() => { });
         // Show moderation banner if account is limited or banned
         if (user.moderation?.status === 'limited' || user.moderation?.status === 'banned') {
           setModerationBanner({ status: user.moderation.status });
@@ -188,8 +185,8 @@ function AppInner() {
 
   useEffect(() => {
     if (!token) return;
-    API.sendHeartbeat().catch(() => {});
-    const hbInterval = setInterval(() => API.sendHeartbeat().catch(() => {}), 60000);
+    API.sendHeartbeat().catch(() => { });
+    const hbInterval = setInterval(() => API.sendHeartbeat().catch(() => { }), 60000);
     return () => clearInterval(hbInterval);
   }, [token]);
 
@@ -282,7 +279,7 @@ function AppInner() {
       socket.setOnlineStatus(visible);
       // Mirror through the REST endpoint so the server persists the state
       // even if the socket hasn't reconnected yet (e.g. after a brief disconnect).
-      API.setMyOnlineStatus(visible).catch(() => {});
+      API.setMyOnlineStatus(visible).catch(() => { });
     };
     document.addEventListener('visibilitychange', handleVisibility);
     return () => document.removeEventListener('visibilitychange', handleVisibility);
@@ -382,42 +379,35 @@ function AppInner() {
       )}
 
       <ErrorBoundary>
-      <Suspense fallback={<PageLoader />}>
-        <Routes>
-          <Route path="/login" element={token ? <Navigate to="/" replace /> : <Login />} />
-          <Route path="/register" element={token ? <Navigate to="/" replace /> : <Register />} />
-          <Route path="/verify-email" element={<VerifyEmail />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/join/:code" element={token ? <JoinGroup /> : <Navigate to="/login" replace />} />
-          <Route path="/" element={<ProtectedRoute token={token}><Feed {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/reels" element={<ProtectedRoute token={token}><Reels {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/search" element={<ProtectedRoute token={token}><Search {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/notifications" element={<ProtectedRoute token={token}><Notifications {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/create" element={<ProtectedRoute token={token}><CreatePostPage {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/messages" element={<ProtectedRoute token={token}><Messages {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/messages/chat/:username" element={<ProtectedRoute token={token}><Messages {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/groups" element={<ProtectedRoute token={token}><Groups {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/groups/:groupId" element={<ProtectedRoute token={token}><GroupChat {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/groups/:groupId/members" element={<ProtectedRoute token={token}><GroupMembers {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/groups/:groupId/info" element={<ProtectedRoute token={token}><GroupInfo {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/profile/:username" element={<ProtectedRoute token={token}><Profile {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/post/:postId" element={<ProtectedRoute token={token}><FullPostView {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/ai" element={<ProtectedRoute token={token}><AIAssistant {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/settings" element={<ProtectedRoute token={token}><Settings {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/developer" element={<ProtectedRoute token={token}><Developer {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/vx-admin" element={<ProtectedRoute token={token}><AdminPanel {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/mod-bot" element={<ProtectedRoute token={token}><ModeratorBot {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/game" element={<ProtectedRoute token={token}><Games {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/game/create" element={<ProtectedRoute token={token}><Games {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/game/join" element={<ProtectedRoute token={token}><Games {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/game/join/:inviteCode" element={<ProtectedRoute token={token}><Games {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/game/room/:roomId" element={<ProtectedRoute token={token}><Games {...sharedProps} /></ProtectedRoute>} />
-          <Route path="/supa/payment-callback" element={<ProtectedRoute token={token}><SupaPaymentCallback /></ProtectedRoute>} />
-          <Route path="/u/:slug" element={<SlugRedirect />} />
-          <Route path="/post/:postId/quotes" element={<ProtectedRoute token={token}><PostQuotes {...sharedProps} /></ProtectedRoute>} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route path="/login" element={token ? <Navigate to="/" replace /> : <Login />} />
+            <Route path="/register" element={token ? <Navigate to="/" replace /> : <Register />} />
+            <Route path="/verify-email" element={<VerifyEmail />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/join/:code" element={token ? <JoinGroup /> : <Navigate to="/login" replace />} />
+            <Route path="/" element={<ProtectedRoute token={token}><Feed {...sharedProps} /></ProtectedRoute>} />
+            <Route path="/reels" element={<ProtectedRoute token={token}><Reels {...sharedProps} /></ProtectedRoute>} />
+            <Route path="/search" element={<ProtectedRoute token={token}><Search {...sharedProps} /></ProtectedRoute>} />
+            <Route path="/notifications" element={<ProtectedRoute token={token}><Notifications {...sharedProps} /></ProtectedRoute>} />
+            <Route path="/create" element={<ProtectedRoute token={token}><CreatePostPage {...sharedProps} /></ProtectedRoute>} />
+            <Route path="/messages" element={<ProtectedRoute token={token}><Messages {...sharedProps} /></ProtectedRoute>} />
+            <Route path="/messages/chat/:username" element={<ProtectedRoute token={token}><Messages {...sharedProps} /></ProtectedRoute>} />
+            <Route path="/groups" element={<ProtectedRoute token={token}><Groups {...sharedProps} /></ProtectedRoute>} />
+            <Route path="/groups/:groupId" element={<ProtectedRoute token={token}><GroupChat {...sharedProps} /></ProtectedRoute>} />
+            <Route path="/groups/:groupId/members" element={<ProtectedRoute token={token}><GroupMembers {...sharedProps} /></ProtectedRoute>} />
+            <Route path="/groups/:groupId/info" element={<ProtectedRoute token={token}><GroupInfo {...sharedProps} /></ProtectedRoute>} />
+            <Route path="/profile/:username" element={<ProtectedRoute token={token}><Profile {...sharedProps} /></ProtectedRoute>} />
+            <Route path="/post/:postId" element={<ProtectedRoute token={token}><FullPostView {...sharedProps} /></ProtectedRoute>} />
+            <Route path="/ai" element={<ProtectedRoute token={token}><AIAssistant {...sharedProps} /></ProtectedRoute>} />
+            <Route path="/settings" element={<ProtectedRoute token={token}><Settings {...sharedProps} /></ProtectedRoute>} />
+            <Route path="/vx-admin" element={<ProtectedRoute token={token}><AdminPanel {...sharedProps} /></ProtectedRoute>} />
+            <Route path="/supa/payment-callback" element={<ProtectedRoute token={token}><SupaPaymentCallback /></ProtectedRoute>} />
+            <Route path="/u/:slug" element={<SlugRedirect />} />
+            <Route path="/post/:postId/quotes" element={<ProtectedRoute token={token}><PostQuotes {...sharedProps} /></ProtectedRoute>} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </ErrorBoundary>
     </HashRouter>
   );

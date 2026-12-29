@@ -38,8 +38,13 @@ export default function Search({ currentUser, unreadCounts }) {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    API.getTrending().then(d => setTrending(d || {})).catch(() => {});
-    API.getUserSuggestions(8).then(d => setSuggestions(d?.suggestions || [])).catch(() => {});
+    API.getDiscoverTrending().then(d => setTrending(d || {})).catch(() => {
+      // fallback to old trending endpoint
+      API.getTrending().then(d => setTrending(d || {})).catch(() => { });
+    });
+    API.getSuggestedUsers(8).then(d => setSuggestions(d?.users || d?.suggestions || [])).catch(() => {
+      API.getUserSuggestions(8).then(d => setSuggestions(d?.suggestions || [])).catch(() => { });
+    });
     if (initialTag) handleSearch(initialTag);
   }, []);
 
@@ -55,7 +60,13 @@ export default function Search({ currentUser, unreadCounts }) {
         setResults(prev => ({ ...prev, posts: hashRes.posts || [], hashtags: [] }));
         setTab('posts');
       } else {
-        const data = await API.unifiedSearch(q, null, 20);
+        // Try new discover search first, fall back to unified search
+        let data;
+        try {
+          data = await API.getDiscoverSearch(q, 'all');
+        } catch {
+          data = await API.unifiedSearch(q, null, 20);
+        }
         setResults({
           users: data?.users || [],
           posts: data?.posts || [],
@@ -69,7 +80,7 @@ export default function Search({ currentUser, unreadCounts }) {
         const userRes = await API.searchUsers(q);
         setResults(prev => ({ ...prev, users: Array.isArray(userRes) ? userRes : userRes?.users || [] }));
         setTab('users');
-      } catch {}
+      } catch { }
     }
     finally { setLoading(false); }
   }, []);
@@ -284,8 +295,8 @@ export default function Search({ currentUser, unreadCounts }) {
               (tab === 'hashtags' && !results.hashtags?.length) ||
               (tab === 'sounds' && !results.sounds?.length)
             ) && (
-              <div className="text-center py-12 text-discord-muted text-sm">No {tab} found for "{query}"</div>
-            )}
+                <div className="text-center py-12 text-discord-muted text-sm">No {tab} found for "{query}"</div>
+              )}
 
             {tab === 'all' && !allUsers.length && !allPosts.length && !results.hashtags?.length && !results.sounds?.length && (
               <div className="text-center py-16 text-discord-muted">

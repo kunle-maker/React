@@ -1,3 +1,3 @@
-# Redirect /u/* to backend so Telegram/WhatsApp bots get OG HTML
-# 302 = redirect (Render static sites don't support cross-origin 200 rewrites)
-/u/*  https://vesselx-backend.onrender.com/u/:splat  302
+# OG preview redirects — backend renders meta tags for Telegram/WhatsApp bots
+/u/*  https://api.vesselx.site/u/:splat  302
+/p/*  https://api.vesselx.site/p/:splat  302
