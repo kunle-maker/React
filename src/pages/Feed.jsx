@@ -39,6 +39,26 @@ export default function Feed({ currentUser, unreadCounts }) {
   const [hasMore, setHasMore] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [showSidebar, setShowSidebar] = useState(false);
+  const swipeEdgeRef = useRef({ startX: 0, startY: 0, tracking: false });
+
+  // Swipe-from-left-edge to open sidebar (mobile only)
+  const handleTouchStart = (e) => {
+    const touch = e.touches[0];
+    if (touch.clientX < 24) { // only trigger from left 24px edge
+      swipeEdgeRef.current = { startX: touch.clientX, startY: touch.clientY, tracking: true };
+    }
+  };
+  const handleTouchMove = (e) => {
+    if (!swipeEdgeRef.current.tracking) return;
+    const touch = e.touches[0];
+    const dx = touch.clientX - swipeEdgeRef.current.startX;
+    const dy = Math.abs(touch.clientY - swipeEdgeRef.current.startY);
+    if (dx > 40 && dy < 60) { // swiped right at least 40px, mostly horizontal
+      swipeEdgeRef.current.tracking = false;
+      setShowSidebar(true);
+    }
+  };
+  const handleTouchEnd = () => { swipeEdgeRef.current.tracking = false; };
   const loader = useRef(null);
 
   const [storyGroups, setStoryGroups] = useState([]);
@@ -125,6 +145,14 @@ export default function Feed({ currentUser, unreadCounts }) {
       unreadCounts={unreadCounts}
       contentClass={`overflow-y-auto scrollable no-scrollbar mobile-content-pad page-enter ${isLight ? 'bg-[#fafafa]' : 'bg-discord-bg'}`}
     >
+      {/* Left-edge swipe zone to open sidebar (mobile) */}
+      <div
+        className="fixed left-0 top-0 h-full w-6 z-[150] md:hidden"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        style={{ touchAction: 'pan-y' }}
+      />
       {storyViewerOpen && (
         <StoryViewer
           groups={storyGroups}
