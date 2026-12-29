@@ -145,9 +145,27 @@ export default function Feed({ currentUser, unreadCounts }) {
       unreadCounts={unreadCounts}
       contentClass={`overflow-y-auto scrollable no-scrollbar mobile-content-pad page-enter ${isLight ? 'bg-[#fafafa]' : 'bg-discord-bg'}`}
     >
+      {/* Fixed hamburger button — always visible at top-left on mobile */}
+      <button
+        className="fixed top-3 left-3 z-[140] md:hidden w-10 h-10 flex items-center justify-center rounded-full active:scale-90 transition-transform"
+        style={{
+          background: isLight ? 'rgba(255,255,255,0.92)' : 'rgba(18,18,26,0.92)',
+          boxShadow: isLight ? '0 2px 10px rgba(0,0,0,0.12)' : '0 2px 10px rgba(0,0,0,0.5)',
+          color: isLight ? '#262626' : '#e2e5ea',
+        }}
+        onClick={() => setShowSidebar(true)}
+        aria-label="Open menu"
+      >
+        <svg width="18" height="12" viewBox="0 0 20 14" fill="none">
+          <rect width="20" height="2.5" rx="1.25" fill="currentColor" />
+          <rect y="5.75" width="14" height="2.5" rx="1.25" fill="currentColor" />
+          <rect y="11.5" width="20" height="2.5" rx="1.25" fill="currentColor" />
+        </svg>
+      </button>
+
       {/* Left-edge swipe zone to open sidebar (mobile) */}
       <div
-        className="fixed left-0 top-0 h-full w-6 z-[150] md:hidden"
+        className="fixed left-0 top-0 h-full w-6 z-[139] md:hidden"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -166,18 +184,8 @@ export default function Feed({ currentUser, unreadCounts }) {
       {/* Orbix-style Header */}
       <div className="sticky top-0 z-20 backdrop-blur-xl" style={{ background: T.headerBg, borderBottom: `1px solid ${T.border}` }}>
         <div className="flex items-center justify-between px-4 h-14 max-w-2xl mx-auto">
-          {/* Left: hamburger — opens mobile sidebar */}
-          <button
-            onClick={() => setShowSidebar(true)}
-            className="w-9 h-9 flex items-center justify-center rounded-full transition-colors"
-            style={{ color: T.text }}
-          >
-            <svg width="20" height="14" viewBox="0 0 20 14" fill="none">
-              <rect width="20" height="2.5" rx="1.25" fill="currentColor" />
-              <rect y="5.75" width="14" height="2.5" rx="1.25" fill="currentColor" />
-              <rect y="11.5" width="20" height="2.5" rx="1.25" fill="currentColor" />
-            </svg>
-          </button>
+          {/* Left: spacer (hamburger moved to fixed floating button) */}
+          <div className="w-9 h-9" />
 
           {/* Center: Home title */}
           <h1 className="text-[17px] font-bold tracking-tight absolute left-1/2 -translate-x-1/2" style={{ color: T.text }}>
