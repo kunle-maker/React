@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v5';
+const CACHE_VERSION = 'v6';
 const CACHE_NAME = `vesselx-dynamic-${CACHE_VERSION}`;
 const STATIC_CACHE = `vesselx-static-${CACHE_VERSION}`;
 const IMAGE_CACHE = `vesselx-images-${CACHE_VERSION}`;
@@ -15,7 +15,7 @@ const STATIC_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(STATIC_CACHE)
-      .then((cache) => cache.addAll(STATIC_ASSETS).catch(() => {}))
+      .then((cache) => cache.addAll(STATIC_ASSETS).catch(() => { }))
       .then(() => self.skipWaiting())
   );
 });
@@ -52,7 +52,11 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (request.method !== 'GET') return;
-  if (url.pathname.startsWith('/api/') || url.hostname === 'vesselx.onrender.com') {
+  if (
+    url.pathname.startsWith('/api/') ||
+    url.hostname === 'vesselx.onrender.com' ||
+    url.hostname === 'api.vesselx.site'
+  ) {
     event.respondWith(
       fetch(request).catch(() => {
         if (request.headers.get('accept')?.includes('application/json')) {
@@ -61,6 +65,7 @@ self.addEventListener('fetch', (event) => {
             { headers: { 'Content-Type': 'application/json' }, status: 503 }
           );
         }
+        return new Response('', { status: 503 });
       })
     );
     return;
@@ -113,7 +118,7 @@ self.addEventListener('fetch', (event) => {
             caches.open(CACHE_NAME).then((cache) => cache.put(request, cloned));
           }
           return response;
-        }).catch(() => {});
+        }).catch(() => { });
 
         return cached || networkFetch;
       })
@@ -150,9 +155,9 @@ async function syncPendingPosts() {
           body: JSON.stringify(post.data),
         });
         await deleteFromStore(db, 'pending-posts', post.id);
-      } catch {}
+      } catch { }
     }
-  } catch {}
+  } catch { }
 }
 
 async function syncPendingMessages() {
@@ -170,9 +175,9 @@ async function syncPendingMessages() {
           body: JSON.stringify(msg.data),
         });
         await deleteFromStore(db, 'pending-messages', msg.id);
-      } catch {}
+      } catch { }
     }
-  } catch {}
+  } catch { }
 }
 
 async function syncNotifications() {
@@ -191,7 +196,7 @@ async function syncNotifications() {
         client.postMessage({ type: 'NOTIFICATION_COUNT', count });
       }
     }
-  } catch {}
+  } catch { }
 }
 
 self.addEventListener('periodicsync', (event) => {
@@ -214,7 +219,7 @@ async function refreshFeedCache() {
       const cache = await caches.open(CACHE_NAME);
       cache.put('/api/posts/feed?limit=10', res);
     }
-  } catch {}
+  } catch { }
 }
 
 self.addEventListener('push', (event) => {
@@ -244,14 +249,14 @@ self.addEventListener('notificationclick', (event) => {
   const { type, postId, groupId, messageId, gameRoomId } = notifData;
 
   let url = notifData.url || '/';
-  if (type === 'new_dm')                 url = `/messages${messageId ? `?ref=${messageId}` : ''}`;
+  if (type === 'new_dm') url = `/messages${messageId ? `?ref=${messageId}` : ''}`;
   else if (type === 'new_group_message') url = groupId ? `/groups/${groupId}` : '/groups';
-  else if (type === 'call_incoming')     url = '/messages';
+  else if (type === 'call_incoming') url = '/messages';
   else if (type === 'group_call_incoming') url = groupId ? `/groups/${groupId}` : '/groups';
-  else if (type === 'followee_post')     url = postId ? `/post/${postId}` : '/';
+  else if (type === 'followee_post') url = postId ? `/post/${postId}` : '/';
   else if (type === 'game_invite' || type === 'game_result') url = gameRoomId ? `/game/room/${gameRoomId}` : '/game';
-  else if (postId)                       url = `/post/${postId}`;
-  else if (groupId)                      url = `/groups/${groupId}`;
+  else if (postId) url = `/post/${postId}`;
+  else if (groupId) url = `/groups/${groupId}`;
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
@@ -276,7 +281,7 @@ self.addEventListener('notificationclose', (event) => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ tag: event.notification.tag }),
-    }).catch(() => {});
+    }).catch(() => { });
   }
 });
 
@@ -287,11 +292,11 @@ self.addEventListener('message', (event) => {
   if (event.data?.type === 'CACHE_URLS') {
     const urls = event.data.urls || [];
     event.waitUntil(
-      caches.open(CACHE_NAME).then((cache) => cache.addAll(urls).catch(() => {}))
+      caches.open(CACHE_NAME).then((cache) => cache.addAll(urls).catch(() => { }))
     );
   }
   if (event.data?.type === 'STORE_TOKEN') {
-    storeToken(event.data.token).catch(() => {});
+    storeToken(event.data.token).catch(() => { });
   }
 });
 
